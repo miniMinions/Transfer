@@ -1,0 +1,83 @@
+import { useState } from "react"; import { Card, CardContent } from "@/components/ui/card"; import { Button } from "@/components/ui/button"; import Link from "next/link"; import { useRouter } from "next/router";
+
+const players = [ { id: 1, name: "João Silva", age: 23, position: "Zagueiro", club: "Flamengo", marketValue: "R$ 15 milhões", photo: "https://via.placeholder.com/150", transfers: [ { year: 2023, from: "Vasco", to: "Flamengo", value: "R$ 10 milhões" }, ], }, { id: 2, name: "Rafael Costa", age: 28, position: "Atacante", club: "Palmeiras", marketValue: "R$ 22 milhões", photo: "https://via.placeholder.com/150", transfers: [ { year: 2022, from: "Santos", to: "Palmeiras", value: "R$ 18 milhões" }, ], } ];
+
+const clubs = [ { name: "Flamengo", coach: "Tite", league: "Brasileirão", crest: "https://via.placeholder.com/50" }, { name: "Palmeiras", coach: "Abel Ferreira", league: "Brasileirão", crest: "https://via.placeholder.com/50" } ];
+
+export default function HomePage() { const router = useRouter(); const [search, setSearch] = useState("");
+
+const filteredPlayers = players.filter((player) => { const term = search.toLowerCase(); return ( player.name.toLowerCase().includes(term) || player.club.toLowerCase().includes(term) || player.position.toLowerCase().includes(term) ); });
+
+return ( <div className="p-6 space-y-8"> <h1 className="text-4xl font-bold">TransferPro - Mercado da Bola</h1>
+
+<input
+    type="text"
+    placeholder="Buscar jogador por nome, clube ou posição..."
+    className="w-full p-2 border rounded-md"
+    value={search}
+    onChange={(e) => setSearch(e.target.value)}
+  />
+
+  <section>
+    <h2 className="text-2xl font-semibold mb-4">Jogadores em Destaque</h2>
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {filteredPlayers.length > 0 ? (
+        filteredPlayers.map((player) => (
+          <Card key={player.id}>
+            <CardContent className="flex items-center space-x-4 p-4">
+              <img src={player.photo} alt={player.name} className="w-16 h-16 rounded-full" />
+              <div>
+                <h3 className="text-lg font-bold">{player.name}</h3>
+                <p>Idade: {player.age}</p>
+                <p>Posição: {player.position}</p>
+                <p>Clube: {player.club}</p>
+                <p>Valor de Mercado: {player.marketValue}</p>
+                <Button className="mt-2" onClick={() => router.push(`/jogadores/${player.id}`)}>
+                  Ver Perfil
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))
+      ) : (
+        <p>Nenhum jogador encontrado.</p>
+      )}
+    </div>
+  </section>
+
+  <section>
+    <h2 className="text-2xl font-semibold mb-4">Clubes</h2>
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {clubs.map((club, index) => (
+        <Card key={index}>
+          <CardContent className="flex items-center space-x-4 p-4">
+            <img src={club.crest} alt={club.name} className="w-12 h-12" />
+            <div>
+              <h3 className="text-lg font-bold">{club.name}</h3>
+              <p>Técnico: {club.coach}</p>
+              <p>Liga: {club.league}</p>
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <h2 className="text-2xl font-semibold mb-4">Transferências Recentes</h2>
+    <div className="space-y-2">
+      {players.map((player) =>
+        player.transfers.map((transfer, idx) => (
+          <Card key={`${player.id}-${idx}`}>
+            <CardContent className="p-4">
+              <p><strong>{transfer.year}</strong>: {player.name} transferido de {transfer.from} para {transfer.to} por {transfer.value}</p>
+            </CardContent>
+          </Card>
+        ))
+      )}
+    </div>
+  </section>
+</div>
+
+); }
+
